@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { binary, examplesRegistry, instance, run } from "./platform";
 
-// The platform's default tenant host image at @di-framework/platform 6.0.29; keep it equal to
+// The platform's default tenant host image at @di-framework/platform 6.0.31; keep it equal to
 // DefaultTenantHostImage in internal/platform/pulumi.go.
 const image =
   "ghcr.io/di-framework/wash:2.8.0-wasi-tls@sha256:bbe9587c508079074d43f4c27c53eadd92ed2825dc3541b7bcbc1f79a4e843a0";

@@ -625,8 +625,9 @@ func parseVersion(t *testing.T, version string) platformVersion {
 }
 
 func TestDefaultPlatformPackageIsPinned(t *testing.T) {
-	// 6.0.29 is the release whose DEFAULT_HOST_IMAGE is DefaultTenantHostImage, the first
-	// that lists it for NATS credentials; any exact later version passes.
+	// 6.0.29 is the first release whose DEFAULT_HOST_IMAGE is DefaultTenantHostImage and the
+	// first that lists it for NATS credentials; 6.0.31, the current pin, keeps both. Any
+	// exact later version passes.
 	version, ok := strings.CutPrefix(DefaultPlatformPackage, "@di-framework/platform@")
 	if !ok {
 		t.Fatal(DefaultPlatformPackage)
@@ -1164,7 +1165,7 @@ func TestPreviousDefaultImageFollowsPlatformPackage(t *testing.T) {
 		name, pkg, image, wantImage, wantNotice string
 	}{
 		{"default package, 6.0.28 default", "", v6028, DefaultTenantHostImage, replaced(v6028, DefaultTenantHostImage)},
-		{"6.0.29, 6.0.28 default", DefaultPlatformPackage, v6028, DefaultTenantHostImage, replaced(v6028, DefaultTenantHostImage)},
+		{"6.0.31, 6.0.28 default", DefaultPlatformPackage, v6028, DefaultTenantHostImage, replaced(v6028, DefaultTenantHostImage)},
 		{"6.1.0, pre-0003 default", "@di-framework/platform@6.1.0", pre0003, DefaultTenantHostImage, replaced(pre0003, DefaultTenantHostImage)},
 		{"6.0.28, 6.0.28 default", pkg6028, v6028, v6028, ""},
 		{"6.0.28, pre-0002 default", pkg6028, pre0002, v6028, replaced(pre0002, v6028)},

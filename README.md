@@ -199,7 +199,7 @@ A fresh managed instance with one tenant takes 8–9 minutes to come up on a
 laptop, most of it image pulls and the first tenant host rollout.
 
 Install Node.js, npm, and the Pulumi CLI before running `up`. By default the CLI
-installs the pinned `@di-framework/platform@6.0.29` from npm:
+installs the pinned `@di-framework/platform@6.0.31` from npm:
 
 ```sh
 di-framework-kube up
@@ -233,12 +233,12 @@ Updates without this flag preserve existing tenant/user declarations. Supplying
 it replaces those declarations. Unless the file sets `tenantHostImage`, `up` pins
 the tenant host to
 `ghcr.io/di-framework/wash:2.8.0-wasi-tls@sha256:bbe9587c508079074d43f4c27c53eadd92ed2825dc3541b7bcbc1f79a4e843a0`,
-the platform's own default at 6.0.29: wash 2.8.0 with wasi-tls, patch 0002
+the platform's own default at 6.0.31 (unchanged since 6.0.29): wash 2.8.0 with wasi-tls, patch 0002
 (`--insecure-registry`) and patch 0003 (NATS blobstore credentials, which a tenant registry
 set through `tenantAuth.registry` needs for its own NATS account). For exclusive instances,
 set `tenantHostImage` to the platform's matching `wasi-tls-exclusive` build,
 `ghcr.io/di-framework/wash:2.8.0-wasi-tls-exclusive@sha256:fb1d4bd2d4cd2e3a9fd6b611121bdac26d1b5ca95896e5a4acfbb35439dc0465`
-at 6.0.29; these two are the current images the platform lists for patch 0003 (it also
+at 6.0.31; these two are the current images the platform lists for patch 0003 (it also
 still lists the 6.0.28 pair, `8f0ee9c5` and `6fea0163`), and a tenant registry stays
 anonymous on any other. A `tenantHostImage` equal to an earlier CLI default
 (`...@sha256:ee89fd4b...`, before patch 0002, `...@sha256:d88158b0...`, before patch 0003,
@@ -322,7 +322,7 @@ and your application registry. Cluster creation/deletion remains owned by this C
 On an instance created by an earlier CLI release, a plain `up` with this release:
 
 1. **Upgrades the platform package** from the old pin (`@di-framework/platform@6.0.2` in
-   v0.0.4 and earlier, `6.0.13` in v0.0.5) to `@di-framework/platform@6.0.29`. Read the
+   v0.0.4 and earlier, `6.0.13` in v0.0.5) to `@di-framework/platform@6.0.31`. Read the
    platform package's own upgrade notes for the releases in between; a tenant registry set
    through `tenantAuth.registry` moves to its own NATS account on the way.
 2. **Rolls every tenant host onto the new default image** (`...@sha256:bbe9587c...`), whether
@@ -334,6 +334,22 @@ On an instance created by an earlier CLI release, a plain `up` with this release
    A workload that pulls from a plain-HTTP registry, such as
    `examples-registry.wasmcloud.svc.cluster.local:5000`, cannot re-pull after the restart in (2)
    unless `insecureRegistries` lists that registry.
+
+An instance already on `@di-framework/platform@6.0.29` (this CLI's `main` before the 6.0.31
+pin) only moves the package: 6.0.31 keeps the same default tenant host image
+(`...@sha256:bbe9587c...`) and the same platform config keys, so `up` neither replaces
+`tenantHostImage` nor needs a changed `platform.json`.
+
+**PGlite data is not migrated by `up`.** The platform package does not bundle the embedded
+PostgreSQL engine; a workload composes `@di-framework/pglite-component` itself. From 6.0.31
+that provider bundles PostgreSQL 18.6 (17.11 before), opens only major version 18 data
+directories, and enables `data_checksums` on clusters it creates. A workload rebuilt on
+the 6.0.31 provider fails to open a PostgreSQL 17 data directory with `open-failed` until
+the directory is exported and imported with the platform repository's
+`platform/pglite-component/scripts/migrate-17-to-18.ts` (see "Migrating from PostgreSQL 17
+to 18" in that package's README). Back up the mount first, and keep the workload on its
+current provider until then; upgrading the platform alone leaves existing workloads and
+their data directories as they are.
 
 Before upgrading:
 
@@ -375,14 +391,14 @@ npm pack --pack-destination /tmp
 # In di-framework-kube:
 go run ./cmd/di-framework-kube up --name shared-test \
   --http-port 28089 \
-  --platform-package file:/tmp/di-framework-platform-6.0.29.tgz
+  --platform-package file:/tmp/di-framework-platform-6.0.31.tgz
 ```
 
 Use the filename produced by `npm pack` if the package version differs. `up` copies
 the tarball into the project as `vendor/platform-<sha256>.tgz` and depends on that
 copy, so rebuilding the tarball at the same path and version and rerunning `up`
 installs the new build. To check which build is installed, compare
-`shasum -a 256 /tmp/di-framework-platform-6.0.29.tgz` with the `vendor/` file name
+`shasum -a 256 /tmp/di-framework-platform-6.0.31.tgz` with the `vendor/` file name
 under `<state-dir>/<name>/platform`.
 
 ### Known limitations
