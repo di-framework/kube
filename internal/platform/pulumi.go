@@ -26,16 +26,17 @@ import (
 
 // DefaultPlatformPackage is the shared platform release up installs. Override it with
 // --platform-package @di-framework/platform@<version> or file:<absolute tarball path>.
-const DefaultPlatformPackage = "@di-framework/platform@6.0.29"
+const DefaultPlatformPackage = "@di-framework/platform@6.0.31"
 
 // DefaultTenantHostImage is the published wash image with wasi-tls, patch 0002
 // (--insecure-registry) and patch 0003 (NATS blobstore credentials): the platform's own
-// DEFAULT_HOST_IMAGE at v6.0.29, listed in its NATS_CREDENTIALS_HOST_IMAGE_DIGESTS, which a
-// tenant registry (tenantAuth.registry) needs for its own NATS account. The tag moves on
-// the next publish; this digest is the multi-arch index. A platform-config tenantHostImage
-// replaces it; the platform's matching wasi-tls-exclusive build (platform/tenant-host/README.md)
-// is the other image it knows to carry 0003. Move this pin together with
-// DefaultPlatformPackage: the platform fails closed on a digest it does not list.
+// DEFAULT_HOST_IMAGE at v6.0.31 (unchanged since v6.0.29), listed in its
+// NATS_CREDENTIALS_HOST_IMAGE_DIGESTS, which a tenant registry (tenantAuth.registry) needs
+// for its own NATS account. The tag moves on the next publish; this digest is the
+// multi-arch index. A platform-config tenantHostImage replaces it; the platform's matching
+// wasi-tls-exclusive build (platform/tenant-host/README.md) is the other image it knows to
+// carry 0003. Move this pin together with DefaultPlatformPackage: the platform fails
+// closed on a digest it does not list.
 const DefaultTenantHostImage = "ghcr.io/di-framework/wash:2.8.0-wasi-tls@sha256:bbe9587c508079074d43f4c27c53eadd92ed2825dc3541b7bcbc1f79a4e843a0"
 
 // previousTenantHostImages are values this CLI used to write as
